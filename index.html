@@ -5,140 +5,184 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PitchPilot – pre-flight check for your pitch</title>
 <meta name="description" content="PitchPilot is an AI pitch coach that turns a rough idea into a one-page pitch, and tells you honestly what is weak.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23EF8057'/%3E%3Cpath d='M22 42 42 22M27 22h15v15' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23EF8057'/%3E%3Cpath d='M14 34 50 16 40 50 31 38Z' fill='%23fff'/%3E%3Cpath d='M31 38 50 16 24 35Z' fill='%23F9D3C3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --forest:#173122; --pine:#21402D; --ink:#16261D; --moss:#5E7871; --line:#DCD2C3; --line-soft:#E8E0D3;
-    --cream:#F5F0E6; --paper:#FBF9F4; --white:#fff;
-    --lime:#6EC32B; --lime-dark:#5AA727; --coral:#EF8057; --coral-dark:#C9603C;
-    --good:#4E9A1F; --mid:#C9962E; --weak:#D3635C; --teal:#2F8F7A;
-    --radius:10px;
-    --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --serif:"Instrument Serif",Georgia,serif;
-    --mono:"Space Mono",ui-monospace,Consolas,monospace;
+    --blue:#2F8F7A; --blue-edge:#23705F; --blue-soft:#E2F0EC;
+    --coral:#EF8057; --coral-edge:#D4643C; --coral-soft:#FBE7DE;
+    --green:#6EC32B; --green-edge:#4E9A1F; --green-soft:#EAF5DC; --green-ink:#3F7D18;
+    --amber:#E0A93A; --amber-edge:#B8862A; --amber-soft:#FAF0DA; --amber-ink:#8A6416;
+    --red:#D3635C; --red-edge:#B54A44; --red-soft:#F8E3E0; --red-ink:#A8433D;
+    --ink:#173122; --muted:#5E7871; --line:#E6DFD2; --soft:#FBF8F2; --bg:#F5F0E6; --forest:#173122; --white:#fff;
+    --font:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.5;-webkit-font-smoothing:antialiased}
-  header{background:var(--forest);color:var(--cream)}
-  .bar{max-width:880px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:12px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.02em}
-  .logo span{color:var(--cream)}
-  .ver{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--lime);white-space:nowrap}
-  .reset{background:none;border:1px solid rgba(245,240,230,.28);color:var(--cream);border-radius:6px;padding:5px 12px;font:500 13px var(--sans);cursor:pointer}
-  .steps{max-width:880px;margin:0 auto;padding:0 20px 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  .step{font-family:var(--mono);font-size:10.5px;color:rgba(245,240,230,.45);text-transform:uppercase;letter-spacing:.08em}
-  .step i{display:block;height:3px;border-radius:2px;background:rgba(245,240,230,.14);margin-bottom:7px}
-  .step.done i{background:rgba(110,195,43,.5)} .step.on i{background:var(--lime)} .step.on,.step.done{color:var(--cream)}
-  main{max-width:880px;margin:0 auto;padding:28px 20px 120px}
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px;margin-bottom:18px}
-  h1,h2,h3{font-weight:600;letter-spacing:-.025em;margin:0 0 10px;color:var(--forest)}
-  h1{font-size:clamp(30px,5.2vw,44px);line-height:1.05} h2{font-size:26px;line-height:1.15} h3{font-size:17px}
-  h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
-  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  p.lead{font-size:16.5px;color:var(--moss);margin:0 0 18px}
-  label{display:block;font-weight:600;font-size:15px;margin:18px 0 6px}
-  .hint{font-weight:400;color:var(--moss);font-size:13px;display:block;margin-top:2px}
-  textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--white);transition:border .15s,box-shadow .15s}
-  textarea{min-height:96px;resize:vertical}
-  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(110,195,43,.18)}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased;font-weight:700}
+  /* top bar */
+  .top{position:sticky;top:0;background:var(--bg);z-index:6}
+  .top .in{max-width:760px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;gap:16px}
+  .x{width:36px;height:36px;border:0;background:none;color:#A3B3AB;font-size:26px;font-weight:900;cursor:pointer;line-height:1;border-radius:10px}
+  .x:hover{background:var(--soft);color:var(--muted)}
+  .prog{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+  .prog i{display:block;height:100%;border-radius:99px;background:var(--blue);position:relative;transition:width .45s cubic-bezier(.3,1.3,.5,1)}
+  .prog i::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:4px;border-radius:99px;background:rgba(255,255,255,.35)}
+  .stage{font-size:14px;color:var(--muted);font-weight:800;white-space:nowrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:-.02em;color:var(--coral)}
+  .chip{margin-left:auto;font-size:12px;font-weight:800;color:var(--muted);border:2px solid var(--line);border-radius:12px;padding:4px 10px;white-space:nowrap}
+  main{max-width:640px;margin:0 auto;padding:18px 20px 170px}
+  h1,h2,h3{margin:0 0 10px;font-weight:900;letter-spacing:-.01em;color:var(--ink)}
+  h1{font-size:clamp(30px,6vw,40px);line-height:1.12} h2{font-size:26px;line-height:1.2} h3{font-size:19px}
+  p{margin:0 0 14px}
+  .muted{color:var(--muted)}
+  .eyebrow{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+  /* mascot + speech bubble */
+  .speak{display:flex;align-items:flex-end;gap:14px;margin:8px 0 22px}
+  .bubble{position:relative;border:2px solid var(--line);border-radius:18px;padding:14px 18px;font-size:19px;font-weight:800;background:#fff;flex:1}
+  .bubble::before{content:"";position:absolute;left:-12px;bottom:18px;width:20px;height:20px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg);border-radius:0 0 0 4px}
+  .bubble small{display:block;font-size:14.5px;font-weight:700;color:var(--muted);margin-top:6px}
+  .pip{flex:none;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+  /* inputs */
+  label{display:block;font-weight:800;font-size:16px;margin:18px 0 8px}
+  .hint{display:block;font-weight:700;color:var(--muted);font-size:14px;margin-top:2px}
+  textarea,input,select{width:100%;font:inherit;font-weight:700;font-size:17px;color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--soft)}
+  textarea{min-height:140px;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--blue);background:#fff}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .btn{font:600 15px var(--sans);border:0;border-radius:6px;padding:13px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:14px}
-  .btn.primary{background:var(--lime);color:#fff} .btn.primary:hover{background:var(--lime-dark)}
-  .btn.primary::after{content:"\2197";font-size:15px}
-  .btn.ghost{background:transparent;color:var(--forest);border:1px solid var(--line)}
-  .btn.ghost:hover{background:var(--paper)}
-  .btn.link{background:none;color:var(--forest);padding:8px 0;text-decoration:underline;text-underline-offset:3px}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .actions{position:fixed;left:0;right:0;bottom:0;background:rgba(251,249,244,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:5}
-  .actions .in{max-width:880px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center}
-  .actions .in .grow{flex:1;font-size:13px;color:var(--moss)}
-  .human{display:flex;gap:12px;align-items:flex-start;background:#FCEDE5;border:1px solid #F1C6B2;border-radius:8px;padding:14px 16px;margin-top:20px}
-  .human input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--coral-dark)}
-  .human label{margin:0;font-weight:400;font-size:15px}
-  .human b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-dark);display:block;margin-bottom:2px}
-  .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:3px 8px;border-radius:4px}
-  .tag.ai{background:#DCEFE9;color:var(--teal)} .tag.you{background:#FBE3D9;color:var(--coral-dark)}
-  .crit{border-top:1px solid var(--line-soft);padding:16px 0 4px}
-  .crit:first-of-type{border-top:0}
-  .crit .top{display:flex;align-items:center;gap:12px}
-  .crit .name{font-weight:600;flex:1}
-  .meter{display:flex;gap:3px}.meter i{width:16px;height:6px;border-radius:1px;background:var(--line-soft)}
-  .score{font-family:var(--mono);font-weight:700;width:46px;text-align:right;font-size:14px}
-  .why{font-size:14.5px;color:var(--moss);margin:6px 0 0}
-  .verdict{display:flex;align-items:center;gap:20px;padding:20px 22px;border-radius:8px;background:var(--forest);color:var(--cream);margin:6px 0 10px}
-  .verdict .big{font-family:var(--serif);font-size:56px;line-height:.9}
-  .verdict small{display:block;color:rgba(245,240,230,.65);font-size:14px}
-  .verdict .big small{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;margin-top:6px;white-space:nowrap}
-  .pitch{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:26px}
-  .pitch h3{font-size:23px;line-height:1.2}
+  /* chunky buttons */
+  .btn{font:inherit;font-weight:900;font-size:16px;letter-spacing:.05em;text-transform:uppercase;border:0;border-radius:16px;padding:14px 22px;cursor:pointer;transition:transform .05s,box-shadow .05s,filter .15s}
+  .btn:active:not(:disabled){transform:translateY(4px);box-shadow:none!important}
+  .btn.primary{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-edge)}
+  .btn.go{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-edge)}
+  .btn.amber{background:var(--amber);color:#fff;box-shadow:0 4px 0 var(--amber-edge)}
+  .btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-edge)}
+  .btn.ghost{background:#fff;color:var(--muted);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+  .btn:hover:not(:disabled){filter:brightness(1.05)}
+  .btn:disabled{background:var(--line);color:#A3B3AB;box-shadow:0 4px 0 #D6CDBE;cursor:not-allowed}
+  .btn.block{width:100%}
+  /* bottom action bar + feedback sheet */
+  .bar{position:fixed;left:0;right:0;bottom:0;border-top:2px solid var(--line);background:var(--bg);z-index:5;transition:background .2s}
+  .bar .in{max-width:760px;margin:0 auto;padding:18px 20px 22px;display:flex;gap:14px;align-items:center}
+  .bar .grow{flex:1}
+  .bar.good{background:var(--green-soft);border-color:transparent}.bar.mid{background:var(--amber-soft);border-color:transparent}.bar.weak{background:var(--red-soft);border-color:transparent}
+  .fb{display:flex;gap:14px;align-items:flex-start;flex:1}
+  .fb .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff;font-size:24px;font-weight:900}
+  .fb b{display:block;font-size:21px;font-weight:900}
+  .fb span{display:block;font-size:15px;font-weight:700;margin-top:2px}
+  .good .fb{color:var(--green-ink)} .mid .fb{color:var(--amber-ink)} .weak .fb{color:var(--red-ink)}
+  .sheet-actions{display:flex;gap:12px;flex:none}
+  /* cards */
+  .card{border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin:12px 0;background:#fff}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+  .tile{border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:#fff}
+  .tile b{display:block;font-size:26px;font-weight:900;color:var(--ink)}
+  .tile span{font-size:13px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  .tile.c1{border-color:#F5C9B6}.tile.c1 b{color:var(--coral)}
+  .tile.c2{border-color:#BFDDD4}.tile.c2 b{color:var(--blue)}
+  .tile.c3{border-color:#CFE8B5}.tile.c3 b{color:var(--green)}
+  .steps3{display:grid;gap:10px;margin:18px 0}
+  .steps3 div{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+  .steps3 i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;flex:none}
+  .steps3 span{color:var(--muted);font-weight:700;display:block;font-size:14.5px}
+  .tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:8px;margin-right:6px}
+  .tag.ai{background:var(--blue-soft);color:var(--blue-edge)} .tag.you{background:var(--coral-soft);color:var(--coral-edge)}
+  .check{display:flex;gap:14px;align-items:flex-start;border:2px solid #F5C9B6;background:var(--coral-soft);border-radius:16px;padding:16px;margin-top:20px;cursor:pointer}
+  .check input{appearance:none;width:28px;height:28px;border:2px solid #EDA587;border-radius:9px;background:#fff;flex:none;margin:0;cursor:pointer;display:grid;place-items:center}
+  .check input:checked{background:var(--coral);border-color:var(--coral-edge)}
+  .check input:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-1px,-2px)}
+  .check b{display:block;color:var(--coral-edge);font-size:13px;letter-spacing:.05em;text-transform:uppercase;font-weight:900}
+  .check span{font-weight:700}
+  /* scorecard */
+  .score-hero{display:flex;align-items:center;gap:18px;border-radius:20px;padding:18px 20px;margin:6px 0 16px;color:#fff}
+  .ring{--p:0;width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.28) 0)}
+  .ring div{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900}
+  .score-hero b{display:block;font-size:24px;font-weight:900}
+  .score-hero span{font-weight:700;opacity:.92}
+  .crit .top2{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .crit .name{font-weight:900;font-size:17px;flex:1}
+  .pill{font-size:13px;font-weight:900;padding:3px 10px;border-radius:99px}
+  .meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:99px}
+  .why{color:var(--muted);font-weight:700;font-size:15px;margin:10px 0 0}
+  /* pitch */
+  .pitch{border:2px solid var(--line);border-radius:20px;padding:22px;background:#fff;box-shadow:0 4px 0 var(--line)}
+  .pitch h3{font-size:23px;line-height:1.25}
   .pitch .sec{margin-top:16px}
-  .pitch .sec b{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--moss);margin-bottom:3px}
-  .pitch [contenteditable]{outline:none;border-radius:4px;padding:2px 4px;margin:0 -4px}
-  .pitch [contenteditable]:focus{background:var(--cream)}
-  .verify{background:#F6EBC8;border-bottom:1.5px dotted var(--mid);cursor:help}
-  .missing{color:var(--weak);font-weight:600}
-  .q{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:16px 18px;margin-top:14px}
-  .q .who{font-family:var(--mono);font-size:10.5px;color:var(--moss);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
-  .q textarea{background:var(--paper)}
-  .react{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--cream)}
-  .note{font-size:13.5px;color:var(--moss)}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:26px 0 10px;border-top:1px solid var(--line)}
-  .grid3 div{padding:16px 16px 4px 0;font-size:14.5px;color:var(--moss)}
-  .grid3 div+div{padding-left:16px;border-left:1px solid var(--line)}
-  .grid3 b{display:block;color:var(--forest);font-size:15.5px;margin-bottom:4px}
-  .grid3 b span{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--coral-dark);display:block;letter-spacing:.08em;margin-bottom:6px}
-  .thinking{display:flex;align-items:center;gap:10px;color:var(--moss);padding:30px 0;justify-content:center;font-family:var(--mono);font-size:13px}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:b 1s infinite alternate}
-  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
-  @keyframes b{to{opacity:.2;transform:translateY(-4px)}}
+  .pitch .sec b{display:block;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
+  .pitch [contenteditable]{outline:none;border-radius:8px;padding:2px 6px;margin:0 -6px;font-weight:700}
+  .pitch [contenteditable]:focus{background:var(--soft)}
+  .verify{background:var(--amber-soft);border-bottom:2px dotted var(--amber);border-radius:4px;cursor:help;padding:0 2px}
+  .missing{color:var(--red-ink);font-weight:800}
+  /* investor chat */
+  .chat{display:flex;gap:12px;align-items:flex-start;margin-top:20px}
+  .vc{width:46px;height:46px;border-radius:50%;background:#24432F;color:#fff;display:grid;place-items:center;font-weight:900;flex:none;font-size:15px}
+  .chat .bubble{font-size:17px}
+  .chat .bubble::before{left:-12px;top:14px;bottom:auto;transform:rotate(45deg);border-bottom:2px solid var(--line);border-left:2px solid var(--line)}
+  .chat .who{font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .answer{margin:10px 0 0 58px}
+  .answer textarea{min-height:84px}
+  .react{margin-top:10px;border-radius:14px;padding:12px 14px;font-weight:800;font-size:15px}
+  .thinking{display:flex;flex-direction:column;align-items:center;gap:16px;padding:70px 0;color:var(--muted);font-size:18px;font-weight:800;text-align:center}
+  .dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--blue);animation:hop .9s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes hop{50%{transform:translateY(-9px)}}
+  .hero{text-align:center;padding-top:20px}
+  .hero .pip{margin:0 auto 10px;display:block}
+  .note{font-size:14px;color:var(--muted);font-weight:700;text-align:center}
   @media (max-width:640px){
-    .card{padding:22px}.row,.grid3{grid-template-columns:1fr}
-    .grid3 div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
-    .step{font-size:0}.step i{margin:0}
-    .bar{padding:12px 16px}.ver{display:none}
-    main{padding:16px 12px 120px}
-    .actions .in .grow{display:none}.actions .btn{flex:1 1 auto;white-space:nowrap;padding:13px 12px;gap:8px}.actions .btn.link{flex:0 0 auto;font-size:14px}
-    .verdict .big{font-size:46px}
+    .row{grid-template-columns:1fr}
+    .tiles{gap:8px}.tile b{font-size:22px}
+    .bar .in{flex-wrap:wrap}.bar .btn{flex:1}.sheet-actions{width:100%}.sheet-actions .btn{flex:1}
+    .bar .hide-sm{display:none}
+    .bar .grow{display:none}.bar .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
+    .bubble{font-size:17px}
+    main{padding-bottom:210px}
+    .answer{margin-left:0}
   }
-  @media print{header,.actions,.noprint{display:none!important}body{background:#fff}.card{border:0}}
+  @media print{.top,.bar,.noprint{display:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="bar">
-    <div class="logo">
-      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#EF8057"/><path d="M22 42 42 22M27 22h15v15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>PitchPilot</span>
-    </div>
-    <span class="ver" title="In v0.1 the AI responses are simulated by rules, not a language model">v0.1 / simulated AI</span>
-    <button class="reset" onclick="resetAll()">Start over</button>
-  </div>
-  <div class="steps" id="steps"></div>
-</header>
+<div class="top" id="top"></div>
 <main id="app"></main>
-<div class="actions" id="actions"></div>
+<div class="bar" id="bar"></div>
 
 <script>
-/* ---------------- PitchPilot v0.1 ----------------
-   Flow: Welcome → 1 Pre-flight (idea) → 2 Checklist (follow-up questions)
-         → 3 Instruments (rubric score) → 4 Flight plan (one-page pitch) → 5 Turbulence (investor Q&A) → Landed
+/* ---------------- PitchPilot v0.5 (Gemini) ----------------
+   Flow: Welcome → 1 Pre-flight (idea) → 2 Checklist (one question at a time, instant feedback)
+         → checkpoint → 3 Instruments (scorecard) → 4 Flight plan (one-page pitch) → 5 Turbulence (investor Q&A) → Landed
    v0.1 simulates the AI with transparent rules; v0.5 swaps in a language model behind the same steps. */
 
 const STAGES = ["Pre-flight","Checklist","Instruments","Flight plan","Turbulence"];
-const KEY = "pitchpilot.v01";
+const KEY = "pitchpilot.v05";
 let S = load() || fresh();
 
-function fresh(){ return {step:0, idea:"", context:"Startup competition", ask:"", answers:{}, confirmed:{}, edits:{}, qa:{}}; }
+function fresh(){ return {step:0, q:0, fb:false, idea:"", context:"Startup competition", ask:"", answers:{}, confirmed:{}, edits:{}, qa:{}}; }
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
-function go(n){ S.step=n; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
-function resetAll(){ if(confirm("Start a new pitch? Your current answers will be cleared.")){ S=fresh(); save(); render(); } }
+function go(n){ S.step=n; S.fb=false; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function resetAll(){ if(confirm("Leave this pitch and start again? Your answers will be cleared.")){ S=fresh(); save(); render(); } }
 const esc = s => String(s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const words = s => (s||"").trim().split(/\s+/).filter(Boolean);
+
+/* ---------- mascot: Pip the paper plane (original) ---------- */
+function pip(size=96, mood="happy"){
+  const mouth = mood==="worried" ? '<path d="M55 63 q6 -5 12 0" stroke="#173122" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+             : '<path d="M54 60 q7 7 14 0" stroke="#173122" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  return `<svg class="pip" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="60" cy="110" rx="30" ry="5" fill="#E6DFD2"/>
+    <path d="M10 58 L108 16 L80 98 L58 74 Z" fill="#EF8057"/>
+    <path d="M58 74 L108 16 L44 66 Z" fill="#F6B59C"/>
+    <path d="M58 74 L66 96 L80 98 Z" fill="#D4643C"/>
+    <circle cx="50" cy="50" r="9" fill="#fff"/><circle cx="72" cy="42" r="9" fill="#fff"/>
+    <circle cx="52" cy="51" r="4.5" fill="#173122"/><circle cx="74" cy="43" r="4.5" fill="#173122"/>
+    <circle cx="53.5" cy="49.5" r="1.5" fill="#fff"/><circle cx="75.5" cy="41.5" r="1.5" fill="#fff"/>
+    ${mouth}</svg>`;
+}
 
 /* ---------- the five checklist questions ---------- */
 const QUESTIONS = [
@@ -164,44 +208,70 @@ const clamp = v => Math.max(1,Math.min(5,v));
 
 function scoreAll(a){
   const out=[];
-  // 1 Problem clarity
   { const t=a.problem||"", n=words(t).length; let s=n<8?1:n<20?2:n<40?3:4; let why;
     if(RX.num.test(t)) s++;
-    why = n<8 ? "Weak. Your problem statement is too short to judge. Say who suffers, how often and what it costs."
+    why = n<8 ? "Your problem statement is too short to judge. Say who suffers, how often and what it costs."
         : `You wrote ${quote(t)}. ` + (RX.num.test(t) ? "You quantify the pain. Good." : "Add a number (how often, or how much time or money is lost). Without one, the pain sounds hypothetical.");
     out.push({id:"problem",name:"Problem clarity",s:clamp(s),why}); }
-  // 2 Customer specificity
   { const t=a.customer||""; let s=2, why;
-    if(RX.vague.test(t)){ s=1; why=`Weak. ${quote(t,8)} is not a customer segment. Investors hear "everyone" as "no one in particular".`; }
+    if(RX.vague.test(t)){ s=1; why=`${quote(t,8)} is not a customer segment. Investors hear "everyone" as "no one in particular".`; }
     else { if(RX.segment.test(t)) s++; if(RX.num.test(t)) s++; if(words(t).length>15) s++;
       why = `You named ${quote(t,10)}. ` + (RX.num.test(t)?"You sized the group. Good.":"Say how many of them exist, or how many you can reach first."); }
     out.push({id:"customer",name:"Customer specificity",s:clamp(s),why}); }
-  // 3 Evidence of need
   { const t=a.evidence||""; let s, why;
-    if(!RX.evidence.test(t) || (RX.noEvidence.test(t) && !RX.num.test(t))){ s=1; why="Weak. No evidence of demand yet. \"No market need\" is the #1 or #2 reason startups fail (CB Insights). Talk to 5 potential customers before you pitch."; }
-    else if(/\b(friends?|family|parents|my mum|my mom|classmates)\b/i.test(t) && !RX.num.test(t)){ s=2; why=`Weak. You cite ${quote(t,12)}. Friends and family are polite, so that is encouragement, not evidence. Interview 5 strangers who have the problem.`; }
+    if(!RX.evidence.test(t) || (RX.noEvidence.test(t) && !RX.num.test(t))){ s=1; why="No evidence of demand yet. \"No market need\" is the #1 or #2 reason startups fail (CB Insights). Talk to 5 potential customers before you pitch."; }
+    else if(/\b(friends?|family|parents|my mum|my mom|classmates)\b/i.test(t) && !RX.num.test(t)){ s=2; why=`You cite ${quote(t,12)}. Friends and family are polite, so that is encouragement, not evidence. Interview 5 strangers who have the problem.`; }
     else { s=3; if(RX.num.test(t)) s++; if(/\b([1-9]\d+|\d+\s?%)/.test(t)) s++;
       why=`You cite ${quote(t,12)}. ` + (s>=5?"Concrete, quantified evidence. This is your strongest line, so lead with it.":"Make it concrete: how many people, and what exactly did they say or do?"); }
     out.push({id:"evidence",name:"Evidence of need",s:clamp(s),why}); }
-  // 4 Solution fit
-  { const t=a.solution||"", n=words(t).length; let s=n<8?1:n<25?3:3; const ov=overlap(a.problem||"",t); let why;
+  { const t=a.solution||"", n=words(t).length; let s=n<8?1:3; const ov=overlap(a.problem||"",t); let why;
     if(ov>0) s++; if(n>70) s--; if(n>=8 && n<=60) s++;
-    why = n<8 ? "Weak. It is not clear what the product does." :
+    why = n<8 ? "It is not clear what the product does." :
       (ov>0 ? "Your solution answers the problem you described, using the same terms. Good." : "Your solution does not clearly refer back to the problem. Spell out how it removes the pain.") + (n>70?" It is long, too. Investors read a deck in under 4 minutes.":"");
     out.push({id:"solution",name:"Solution fit",s:clamp(s),why}); }
-  // 5 Business model
   { const t=a.model||""; let s, why;
-    if(!RX.money.test(t)){ s=words(t).length>5?2:1; why="Weak. It is unclear who pays and how. Name the payer, the price and how often they pay."; }
+    if(!RX.money.test(t)){ s=words(t).length>5?2:1; why="It is unclear who pays and how. Name the payer, the price and how often they pay."; }
     else { s=3; if(RX.num.test(t)) s+=2; why=`You wrote ${quote(t,10)}. ` + (RX.num.test(t)?"You have a payer and a price. Good.":"Add a price point, even a first guess you will test."); }
     out.push({id:"model",name:"Business model",s:clamp(s),why}); }
   return out;
 }
 function verdict(avg,min){
-  if(avg>=4 && min>=3) return {t:"Cleared for take-off", c:"var(--good)", d:"Your idea holds up. Tighten the wording and rehearse."};
-  if(avg>=2.6) return {t:"Taxiing", c:"var(--mid)", d:"Promising, but fix the weak instruments before you pitch."};
-  return {t:"Not ready for take-off", c:"var(--weak)", d:"An investor would stop you early. Fix the red items first."};
+  if(avg>=4 && min>=3) return {t:"Cleared for take-off!", c:"var(--green)", d:"Your idea holds up. Tighten the wording and rehearse."};
+  if(avg>=2.6) return {t:"Taxiing", c:"var(--amber)", d:"Promising, but fix the weak spots before you pitch."};
+  return {t:"Not ready for take-off", c:"var(--red)", d:"An investor would stop you early. Fix the red items first."};
 }
-const band = s => s>=4?"var(--good)":s>=3?"var(--mid)":"var(--weak)";
+const band = s => s>=4?"good":s>=3?"mid":"weak";
+const BAND = {good:{c:"var(--green)",soft:"var(--green-soft)",ink:"var(--green-ink)",label:"Strong"},
+              mid:{c:"var(--amber)",soft:"var(--amber-soft)",ink:"var(--amber-ink)",label:"Almost"},
+              weak:{c:"var(--red)",soft:"var(--red-soft)",ink:"var(--red-ink)",label:"Weak"}};
+
+/* ---------- real AI (v0.5): Gemini through a server-side proxy ----------
+   The API key lives only in the Cloudflare Worker's secret settings, never in this page.
+   If the AI is unreachable, PitchPilot falls back to the transparent v0.1 rules above. */
+const AI_URL = new URLSearchParams(location.search).get("ai") || "https://pitchpilot-ai.pitchpilot-coach.workers.dev";
+const sig = () => JSON.stringify([S.idea,S.context,S.ask,S.answers]);
+async function ai(task, extra={}){
+  if(!/^https?:/.test(AI_URL)) throw new Error("no ai");
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+      body:JSON.stringify({task,idea:S.idea,context:S.context,ask:S.ask,answers:S.answers,...extra})});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||"ai error"); return j.result;
+  } finally { clearTimeout(t); }
+}
+function scores(){
+  const rules=scoreAll(S.answers);
+  if(!(S.ai && S.ai.sig===sig() && Array.isArray(S.ai.scores))) return rules;
+  return rules.map(c=>{ const a=S.ai.scores.find(x=>x.id===c.id);
+    return a ? {...c, s:clamp(Math.round(+a.score||1)), why:String(a.why||"")+(a.fix?" Fix: "+a.fix:""), src:"ai"} : c; });
+}
+const aiLive = () => !!(S.ai && S.ai.sig===sig());
+async function aiScore(){ try{ const r=await ai("score"); S.ai={sig:sig(),scores:r.scores}; }catch(e){ S.ai=null; } S.aiPitch=null; S.aiQs=null; S.aiReact={}; save(); }
+async function aiPitch(){ if(S.aiPitch&&S.aiPitch.sig===sig()) return; try{ const r=await ai("pitch"); S.aiPitch={...r,sig:sig()}; }catch(e){} save(); }
+async function aiQuestions(){ if(S.aiQs&&S.aiQs.sig===sig()) return;
+  try{ const weakest=[...scores()].sort((a,b)=>a.s-b.s).slice(0,3).map(c=>c.name);
+       const r=await ai("questions",{weakest}); if(r.questions&&r.questions.length) S.aiQs={sig:sig(),list:r.questions.slice(0,4)}; }catch(e){} save(); }
+async function aiReact(id,q,answer){ try{ const r=await ai("react",{question:q,answer}); S.aiReact=S.aiReact||{}; S.aiReact[id]={a:answer,r}; save(); return r; }catch(e){ return null; } }
 
 /* ---------- pitch draft (structure only: never invents facts) ---------- */
 function firstSentence(t){ const m=(t||"").trim().match(/^[^.!?]+[.!?]?/); return m?m[0].trim():""; }
@@ -215,9 +285,11 @@ function tagline(name){
 }
 function draft(){
   const a=S.answers, name=(S.idea.match(/^([A-Z][\w-]+)\s*[:–-]/)||[])[1];
-  const sec=(label,key,text,missing)=>({label,key,html: text? markNumbers(esc(text)) : `<span class="missing">${missing}</span>`});
+  const P=(S.aiPitch&&S.aiPitch.sig===sig())?S.aiPitch:null;
+  const sec=(label,key,text,missing)=>{ if(P && key in P) text=String(P[key]||"").trim() || (key==="ask"?text:"");
+    return {label,key,html: text? markNumbers(esc(text)) : `<span class="missing">${missing}</span>`}; };
   return {
-    title: S.edits.title || tagline(name),
+    title: S.edits.title || (P&&P.title) || tagline(name),
     secs:[
       sec("The problem","problem",a.problem,"Missing. Describe the problem."),
       sec("Who has it","customer",a.customer,"Missing. Name your customer."),
@@ -237,7 +309,8 @@ const BANK = {
   model:["Who signs the cheque, and how much will they pay?","What does it cost you to win one customer, and what is one worth?"]
 };
 function questions(){
-  const sc=scoreAll(S.answers).sort((x,y)=>x.s-y.s);
+  if(S.aiQs && S.aiQs.sig===sig()) return S.aiQs.list.map((q,i)=>({id:"ai"+i, crit:q.crit, q:q.q}));
+  const sc=scores().sort((x,y)=>x.s-y.s);
   const qs=sc.slice(0,3).map((c,i)=>({id:c.id+i, crit:c.name, q:BANK[c.id][0]}));
   qs.push({id:"team", crit:"Team", q:"Why are you the right people to build this?"});
   return qs;
@@ -245,9 +318,9 @@ function questions(){
 function react(ans){
   const n=words(ans).length;
   if(!n) return "";
-  if(n<12) return {c:"var(--weak)", t:"Investor reaction: \"That's thin. Can you be more specific?\" A short answer reads as uncertainty."};
-  if(RX.evidence.test(ans)||RX.num.test(ans)) return {c:"var(--good)", t:"Investor reaction: \"Okay, that's convincing.\" You backed the claim with a fact or a number."};
-  return {c:"var(--mid)", t:"Investor reaction: \"Plausible, but that's an opinion.\" You assert rather than prove. Add one fact, number or customer quote."};
+  if(n<12) return {b:"weak", t:"\"That's thin. Can you be more specific?\" A short answer reads as uncertainty."};
+  if(RX.evidence.test(ans)||RX.num.test(ans)) return {b:"good", t:"\"Okay, that's convincing.\" You backed the claim with a fact or a number."};
+  return {b:"mid", t:"\"Plausible, but that's an opinion.\" Add one fact, number or customer quote."};
 }
 
 /* ---------- example for demos ---------- */
@@ -264,148 +337,171 @@ const EXAMPLE = {
 };
 function loadExample(){ S=Object.assign(fresh(),JSON.parse(JSON.stringify(EXAMPLE)),{step:1}); save(); render(); }
 
-/* ---------- rendering ---------- */
-function renderSteps(){
-  document.getElementById("steps").innerHTML = STAGES.map((s,i)=>`<div class="step ${S.step===i+1?"on":S.step>i+1?"done":""}"><i></i>${i+1}. ${s}</div>`).join("");
+/* ---------- layout helpers ---------- */
+function progress(){
+  if(S.step===1) return 6;
+  if(S.step===2) return 12 + (S.q + (S.fb?1:0)) * 9;   // up to ~57
+  if(S.step===2.5) return 60;
+  return {3:70,4:82,5:92,6:100}[S.step] || 0;
 }
-function actions(html){ document.getElementById("actions").innerHTML = `<div class="in">${html}</div>`; }
-function thinking(msg, then){
-  document.getElementById("app").innerHTML = `<div class="card"><div class="thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ${msg}</div></div>`;
-  actions(""); setTimeout(then, 900);
+function topbar(){
+  const el=document.getElementById("top");
+  if(S.step===0){ el.innerHTML=`<div class="in"><div class="brand">${pip(40)}PitchPilot</div><span class="chip" title="Scoring, pitch drafting and the investor run on Google Gemini, with rule-based backup">v0.5 · Gemini AI</span></div>`; return; }
+  const idx = S.step===2.5?1:Math.min(4,Math.floor(S.step)-1);
+  el.innerHTML=`<div class="in"><button class="x" title="Start over" onclick="resetAll()">✕</button>
+    <div class="prog"><i style="width:${progress()}%"></i></div>
+    <span class="stage">${S.step>=6?"Landed":STAGES[idx]}</span></div>`;
 }
-
+function bar(html, cls=""){ const b=document.getElementById("bar"); b.className="bar "+cls; b.innerHTML=`<div class="in">${html}</div>`; }
+function thinking(msg, then, work){
+  document.getElementById("app").innerHTML = `<div class="thinking">${pip(110)}<div class="dots"><i></i><i></i><i></i></div>${msg}</div>`;
+  bar("");
+  Promise.all([new Promise(r=>setTimeout(r,900)), work?work().catch(()=>{}):null]).then(then);
+}
 function render(){
-  renderSteps(); const app=document.getElementById("app");
-  const views=[welcome,preflight,checklist,instruments,flightplan,turbulence,landed];
-  views[S.step](app);
+  topbar();
+  const app=document.getElementById("app");
+  ({0:welcome,1:preflight,2:checklist,2.5:confirmStep,3:instruments,4:flightplan,5:turbulence,6:landed})[S.step](app);
 }
 
+/* ---------- screens ---------- */
 function welcome(app){
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Pre-flight check for your pitch</div>
-    <h1>Turn a rough idea into a pitch an investor reads in <em>two minutes.</em></h1>
-    <p class="lead">PitchPilot asks the questions a judge would ask, scores your idea honestly and drafts a one-page pitch. It is a coach, not a cheerleader. If something is weak, it says so.</p>
-    <div class="grid3">
-      <div><b><span>01</span>Interrogate</b>Five questions about the problem, customer, evidence and money.</div>
-      <div><b><span>02</span>Score</b>A transparent rubric, with every score justified from your own words.</div>
-      <div><b><span>03</span>Pitch &amp; rehearse</b>A one-page pitch draft, then a tough investor Q&amp;A.</div>
-    </div>
-    <p class="note">You stay in control. You confirm the facts, approve every draft and decide what goes into the final pitch. PitchPilot never invents market data.</p>
-  </div>`;
-  actions(`<span class="grow">Takes about 5 minutes. Nothing is stored online.</span><button class="btn ghost" onclick="loadExample()">Try an example</button><button class="btn primary" onclick="go(1)">Start my pitch</button>`);
+  <div class="hero">
+    ${pip(150)}
+    <h1>Turn a rough idea into a pitch an investor reads in two minutes.</h1>
+    <p class="muted" style="font-size:18px">I'm Pip, your pitch coach. I'll ask what a judge would ask, score your idea honestly and help you draft a one-page pitch. I'm a coach, not a cheerleader.</p>
+  </div>
+  <div class="steps3">
+    <div><i style="background:var(--blue)">1</i><p style="margin:0">Answer 5 judge questions<span>Problem, customer, solution, evidence, money</span></p></div>
+    <div><i style="background:var(--amber)">2</i><p style="margin:0">Get an honest scorecard<span>Every score is explained in your own words</span></p></div>
+    <div><i style="background:var(--green)">3</i><p style="margin:0">Pitch &amp; face the investor<span>A one-page pitch, then 4 tough questions</span></p></div>
+  </div>
+  <p class="note">You confirm the facts and approve every draft. PitchPilot never invents market data. Your answers are sent to Google Gemini to generate feedback, so please do not enter confidential ideas.</p>`;
+  bar(`<button class="btn ghost" onclick="loadExample()">Try an example</button><span class="grow"></span><button class="btn go" onclick="go(1)">Get started</button>`);
 }
 
 function preflight(app){
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Step 1 · Pre-flight</div>
-    <h2>Describe your idea in plain words</h2>
-    <p class="lead">Two or three sentences is enough. Messy is fine. That is what we are here for.</p>
-    <label for="idea">Your idea <span class="hint">Start with the name if you have one, e.g. "StudySwap: …"</span></label>
-    <textarea id="idea" placeholder="e.g. An app that helps students…">${esc(S.idea)}</textarea>
-    <div class="row">
-      <div><label for="ctx">Where will you pitch?</label>
-        <select id="ctx">${["Startup competition","Investor meeting","Course assignment","Club or society board","Sponsor or partner"].map(o=>`<option ${o===S.context?"selected":""}>${o}</option>`).join("")}</select></div>
-      <div><label for="ask">What do you want from them? <span class="hint">Optional</span></label>
-        <input id="ask" value="${esc(S.ask)}" placeholder="e.g. €20k pre-seed, a pilot, mentors"></div>
-    </div>
+  <div class="eyebrow">Step 1 · Pre-flight</div>
+  <div class="speak">${pip(84)}<div class="bubble">What's your idea? Tell me in plain words.<small>Two or three sentences is enough. Start with the name if you have one, e.g. "StudySwap: …"</small></div></div>
+  <textarea id="idea" placeholder="An app that helps students…">${esc(S.idea)}</textarea>
+  <div class="row">
+    <div><label for="ctx">Where will you pitch?</label>
+      <select id="ctx">${["Startup competition","Investor meeting","Course assignment","Club or society board","Sponsor or partner"].map(o=>`<option ${o===S.context?"selected":""}>${o}</option>`).join("")}</select></div>
+    <div><label for="ask">What do you want from them? <span class="hint">Optional</span></label>
+      <input id="ask" value="${esc(S.ask)}" placeholder="€20k, a pilot, mentors…"></div>
   </div>`;
   const sync=()=>{ S.idea=idea.value; S.context=ctx.value; S.ask=ask.value; save(); nextBtn.disabled=words(S.idea).length<5; };
   ["idea","ctx","ask"].forEach(id=>document.getElementById(id).addEventListener("input",sync));
-  actions(`<button class="btn ghost" onclick="go(0)">Back</button><span class="grow">At least 5 words, please.</span><button class="btn primary" id="nextBtn" onclick="thinking('Preparing your checklist…',()=>go(2))">Continue</button>`);
+  bar(`<button class="btn ghost hide-sm" onclick="go(0)">Back</button><span class="grow"></span><button class="btn go" id="nextBtn" onclick="S.q=0;S.fb=false;thinking('Pip is preparing your questions…',()=>go(2))">Continue</button>`);
   sync();
 }
 
 function checklist(app){
-  const ideaShort = quote(S.idea,12);
+  const q=QUESTIONS[S.q];
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Step 2 · Checklist <span class="tag ai">AI asks</span> <span class="tag you">You answer</span></div>
-    <h2>Five questions a judge would ask</h2>
-    <p class="lead">For ${esc(ideaShort)}: answer with facts you actually know. Leave a gap rather than guess, and PitchPilot will flag it.</p>
-    ${QUESTIONS.map((q,i)=>`
-      <label for="q_${q.id}">${i+1}. ${q.label}<span class="hint">${q.hint}</span></label>
-      <textarea id="q_${q.id}" data-id="${q.id}">${esc(S.answers[q.id])}</textarea>`).join("")}
-    <div class="human"><input type="checkbox" id="c2" ${S.confirmed.facts?"checked":""}><label for="c2"><b>Human checkpoint</b> these answers are true to the best of my knowledge. I have not made up numbers.</label></div>
-  </div>`;
-  app.querySelectorAll("textarea").forEach(t=>t.addEventListener("input",()=>{S.answers[t.dataset.id]=t.value;save();upd();}));
-  c2.addEventListener("change",()=>{S.confirmed.facts=c2.checked;save();upd();});
-  actions(`<button class="btn ghost" onclick="go(1)">Back</button><span class="grow" id="cnt"></span><button class="btn primary" id="nextBtn" onclick="thinking('Reading your instruments…',()=>go(3))">Score my idea</button>`);
-  function upd(){ const done=QUESTIONS.filter(q=>words(S.answers[q.id]).length>=3).length; cnt.textContent=`${done}/5 answered`; nextBtn.disabled=!(done>=3&&S.confirmed.facts); }
-  upd();
+  <div class="eyebrow">Question ${S.q+1} of 5 <span class="tag ai" style="margin-left:6px">Quick check</span><span class="tag you">You answer</span></div>
+  <div class="speak">${pip(84)}<div class="bubble">${q.label}<small>${q.hint}</small></div></div>
+  <textarea id="ans" placeholder="Type your answer…" ${S.fb?"readonly":""}>${esc(S.answers[q.id])}</textarea>`;
+  const ta=document.getElementById("ans");
+  ta.addEventListener("input",()=>{ S.answers[q.id]=ta.value; save(); chk.disabled=words(ta.value).length<3; });
+  if(!S.fb){
+    bar(`<button class="btn ghost hide-sm" onclick="${S.q? "S.q--;save();render()" : "go(1)"}">Back</button><span class="grow"></span><button class="btn go" id="chk" onclick="S.fb=true;save();render()">Check</button>`);
+    chk.disabled=words(ta.value).length<3;
+  } else {
+    const c=scoreAll(S.answers).find(x=>x.id===q.id), b=band(c.s);
+    const head={good:"Nice!",mid:"Almost there",weak:"Weak spot"}[b], icon={good:"✓",mid:"!",weak:"✕"}[b];
+    const last=S.q===QUESTIONS.length-1;
+    bar(`<div class="fb"><div class="ic" style="color:${BAND[b].c}">${icon}</div><div><b>${head} · ${c.s}/5</b><span>${esc(c.why)}</span></div></div>
+         <div class="sheet-actions"><button class="btn ghost" onclick="S.fb=false;save();render()">Improve</button>
+         <button class="btn ${b==="good"?"go":b==="mid"?"amber":"red"}" onclick="${last? "go(2.5)" : "S.q++;S.fb=false;save();render()"}">Continue</button></div>`, b);
+  }
+}
+
+function confirmStep(app){
+  const done=QUESTIONS.filter(q=>words(S.answers[q.id]).length>=3).length;
+  app.innerHTML = `
+  <div class="eyebrow">Checkpoint</div>
+  <div class="speak">${pip(84)}<div class="bubble">Before I score you, one promise.<small>I can only be honest if your facts are. You answered ${done} of 5 questions.</small></div></div>
+  <label class="check" for="c2"><input type="checkbox" id="c2" ${S.confirmed.facts?"checked":""}><div><b>Human checkpoint</b><span>These answers are true to the best of my knowledge. I have not made up numbers.</span></div></label>`;
+  c2.addEventListener("change",()=>{S.confirmed.facts=c2.checked;save();nextBtn.disabled=!c2.checked;});
+  bar(`<button class="btn ghost hide-sm" onclick="S.q=4;S.fb=false;go(2)">Back</button><span class="grow"></span><button class="btn go" id="nextBtn" ${S.confirmed.facts?"":"disabled"} onclick="thinking('Pip is reading your answers…',()=>go(3),aiScore)">Score my idea</button>`);
 }
 
 function instruments(app){
-  const sc=scoreAll(S.answers), avg=sc.reduce((a,c)=>a+c.s,0)/sc.length, v=verdict(avg,Math.min(...sc.map(c=>c.s)));
+  const sc=scores(), avg=sc.reduce((a,c)=>a+c.s,0)/sc.length, v=verdict(avg,Math.min(...sc.map(c=>c.s)));
   const weakest=[...sc].sort((a,b)=>a.s-b.s)[0];
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Step 3 · Instruments <span class="tag ai">AI scores</span></div>
-    <h2>Your <em>honest</em> scorecard</h2>
-    <div class="verdict" style="border-left:8px solid ${v.c}"><div class="big">${avg.toFixed(1)}<small style="font-size:13px">out of 5</small></div><div><b style="font-size:18px">${v.t}</b><small>${v.d}</small></div></div>
-    ${sc.map(c=>`<div class="crit"><div class="top"><span class="name">${c.name}</span><span class="meter">${[1,2,3,4,5].map(k=>`<i style="background:${k<=c.s?band(c.s):"var(--line)"}"></i>`).join("")}</span><span class="score" style="color:${band(c.s)}">${c.s}/5</span></div><p class="why">${esc(c.why)}</p></div>`).join("")}
-    <p class="note" style="margin-top:16px">Fix first: <b>${weakest.name}</b>. Every score is based only on what you wrote. Change an answer and the score changes.</p>
-    <div class="human"><input type="checkbox" id="c3" ${S.confirmed.score?"checked":""}><label for="c3"><b>Human checkpoint</b> I have read the weak spots. I will draft anyway, or go back and improve my answers.</label></div>
-  </div>`;
+  <div class="eyebrow">Step 3 · Instruments <span class="tag ai" style="margin-left:6px">${aiLive()?"Gemini scores":"Offline rules"}</span></div>
+  <h2>Your honest scorecard</h2>
+  <div class="score-hero" style="background:${v.c}">
+    <div class="ring" style="--p:${avg/5*100}"><div style="background:${v.c}">${avg.toFixed(1)}</div></div>
+    <div><b>${v.t}</b><span>${v.d}</span></div>
+  </div>
+  ${sc.map(c=>{const b=band(c.s),B=BAND[b]; return `<div class="card crit"><div class="top2"><span class="name">${c.name}</span><span class="pill" style="background:${B.soft};color:${B.ink}">${B.label} · ${c.s}/5</span></div>
+    <div class="meter"><i style="width:${c.s*20}%;background:${B.c}"></i></div><p class="why">${esc(c.why)}</p></div>`}).join("")}
+  <p class="muted" style="margin-top:14px">Fix first: <b style="color:var(--ink)">${weakest.name}</b>. Change an answer and the score changes.</p>
+  <label class="check" for="c3"><input type="checkbox" id="c3" ${S.confirmed.score?"checked":""}><div><b>Human checkpoint</b><span>I've read the weak spots. I'll draft anyway, or go back and improve my answers.</span></div></label>`;
   c3.addEventListener("change",()=>{S.confirmed.score=c3.checked;save();nextBtn.disabled=!c3.checked;});
-  actions(`<button class="btn ghost" onclick="go(2)">Improve answers</button><span class="grow"></span><button class="btn primary" id="nextBtn" ${S.confirmed.score?"":"disabled"} onclick="thinking('Drafting your one-page pitch…',()=>go(4))">Draft my pitch</button>`);
+  bar(`<button class="btn ghost" onclick="S.q=0;S.fb=false;go(2)">Improve answers</button><span class="grow"></span><button class="btn go" id="nextBtn" ${S.confirmed.score?"":"disabled"} onclick="thinking('Pip is drafting your one-page pitch…',()=>go(4),aiPitch)">Draft my pitch</button>`);
 }
 
 function flightplan(app){
   const d=draft();
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Step 4 · Flight plan <span class="tag ai">AI drafts</span> <span class="tag you">You edit &amp; approve</span></div>
-    <h2>Your one-page pitch</h2>
-    <p class="lead">Problem first, product second. It is short enough to read in under two minutes. Click any text to edit it. <span class="verify">Highlighted numbers</span> need a source before you pitch.</p>
-    <div class="pitch" id="pitch">
-      <h3 contenteditable="true" data-k="title">${esc(d.title)}</h3>
-      ${d.secs.map(s=>`<div class="sec"><b>${s.label}</b><div contenteditable="true" data-k="${s.key}">${S.edits[s.key]||s.html}</div></div>`).join("")}
-    </div>
-    <div class="human"><input type="checkbox" id="c4" ${S.confirmed.pitch?"checked":""}><label for="c4"><b>Human checkpoint</b> I approve this draft. Every claim in it is mine and I can back it up.</label></div>
-  </div>`;
+  <div class="eyebrow">Step 4 · Flight plan <span class="tag ai" style="margin-left:6px">AI drafts</span><span class="tag you">You approve</span></div>
+  <h2>Your one-page pitch</h2>
+  <p class="muted">Problem first, product second. Tap any text to edit it. <span class="verify">Highlighted numbers</span> need a source before you pitch.</p>
+  <div class="pitch" id="pitch">
+    <h3 contenteditable="true" data-k="title">${esc(d.title)}</h3>
+    ${d.secs.map(s=>`<div class="sec"><b>${s.label}</b><div contenteditable="true" data-k="${s.key}">${S.edits[s.key]||s.html}</div></div>`).join("")}
+  </div>
+  <label class="check" for="c4"><input type="checkbox" id="c4" ${S.confirmed.pitch?"checked":""}><div><b>Human checkpoint</b><span>I approve this draft. Every claim in it is mine and I can back it up.</span></div></label>
+  <p class="note noprint" style="margin-top:14px"><a href="#" onclick="window.print();return false" style="color:var(--blue)">Print or save as PDF</a></p>`;
   pitch.querySelectorAll("[contenteditable]").forEach(el=>el.addEventListener("input",()=>{S.edits[el.dataset.k]= el.dataset.k==="title"? el.textContent : el.innerHTML; save();}));
   c4.addEventListener("change",()=>{S.confirmed.pitch=c4.checked;save();nextBtn.disabled=!c4.checked;});
-  actions(`<button class="btn ghost" onclick="go(3)">Back</button><button class="btn link noprint" onclick="window.print()">Print / PDF</button><span class="grow"></span><button class="btn primary" id="nextBtn" ${S.confirmed.pitch?"":"disabled"} onclick="thinking('An investor is reading your pitch…',()=>go(5))">Face the investor</button>`);
+  bar(`<button class="btn ghost hide-sm" onclick="go(3)">Back</button><span class="grow"></span><button class="btn go" id="nextBtn" ${S.confirmed.pitch?"":"disabled"} onclick="thinking('An investor is reading your pitch…',()=>go(5),aiQuestions)">Face the investor</button>`);
 }
 
 function turbulence(app){
   const qs=questions();
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Step 5 · Turbulence <span class="tag ai">AI plays investor</span> <span class="tag you">You answer</span></div>
-    <h2>Four tough questions</h2>
-    <p class="lead">These are aimed at your weakest scores. Answer as you would in the room, then read the reaction.</p>
-    ${qs.map((q,i)=>`<div class="q"><div class="who">Investor · on ${q.crit}</div><b>${i+1}. ${q.q}</b>
-      <textarea data-id="${q.id}" style="margin-top:10px;min-height:72px" placeholder="Your answer…">${esc(S.qa[q.id])}</textarea>
-      <div class="react" id="r_${q.id}" hidden></div></div>`).join("")}
-  </div>`;
-  const show=(id,val)=>{ const r=react(val), el=document.getElementById("r_"+id); if(!r){el.hidden=true;return;} el.hidden=false; el.style.borderLeft="4px solid "+r.c; el.textContent=r.t; };
-  app.querySelectorAll("textarea").forEach(t=>{ show(t.dataset.id,t.value); t.addEventListener("change",()=>{S.qa[t.dataset.id]=t.value;save();show(t.dataset.id,t.value);}); t.addEventListener("blur",()=>show(t.dataset.id,t.value)); });
-  actions(`<button class="btn ghost" onclick="go(4)">Back to pitch</button><span class="grow">Reactions appear when you leave an answer box.</span><button class="btn primary" onclick="go(6)">Finish</button>`);
+  <div class="eyebrow">Step 5 · Turbulence <span class="tag ai" style="margin-left:6px">AI plays investor</span></div>
+  <h2>Four tough questions</h2>
+  <p class="muted">They're aimed at your weakest scores. Answer as you would in the room.</p>
+  ${qs.map((q,i)=>`<div class="chat"><div class="vc">VC</div><div class="bubble"><div class="who">Investor · on ${q.crit}</div>${i+1}. ${q.q}</div></div>
+    <div class="answer"><textarea data-id="${q.id}" placeholder="Your answer…">${esc(S.qa[q.id])}</textarea><div class="react" id="r_${q.id}" hidden></div></div>`).join("")}`;
+  const qmap=Object.fromEntries(qs.map(q=>[q.id,q.q]));
+  const show=(id,val)=>{ const c=(S.aiReact||{})[id]; const r=(c&&c.a===val&&c.r)?{b:c.r.band,t:c.r.text}:react(val), el=document.getElementById("r_"+id); if(!r){el.hidden=true;return;} el.hidden=false; el.style.background=BAND[r.b].soft; el.style.color=BAND[r.b].ink; el.textContent=r.t; };
+  app.querySelectorAll("textarea").forEach(t=>{ show(t.dataset.id,t.value); t.addEventListener("change",async()=>{ const id=t.dataset.id,v=t.value; S.qa[id]=v; save(); show(id,v); if(words(v).length){ const el=document.getElementById("r_"+id); el.style.opacity=.6; await aiReact(id,qmap[id],v); el.style.opacity=1; show(id,t.value);} }); t.addEventListener("blur",()=>show(t.dataset.id,t.value)); });
+  bar(`<button class="btn ghost hide-sm" onclick="go(4)">Back</button><span class="grow"></span><button class="btn go" onclick="go(6)">Finish</button>`);
 }
 
 function landed(app){
-  const sc=scoreAll(S.answers), avg=sc.reduce((a,c)=>a+c.s,0)/sc.length, v=verdict(avg,Math.min(...sc.map(c=>c.s)));
-  const todo=sc.filter(c=>c.s<=2).map(c=>`<li><b>${c.name}:</b> ${esc(c.why)}</li>`).join("");
+  const sc=scores(), avg=sc.reduce((a,c)=>a+c.s,0)/sc.length, v=verdict(avg,Math.min(...sc.map(c=>c.s)));
+  const weak=sc.filter(c=>c.s<=2), answered=Object.values(S.qa).filter(x=>words(x).length).length;
   app.innerHTML = `
-  <div class="card">
-    <div class="kicker">Landed</div>
-    <h1>Your pitch is ready to rehearse.</h1>
-    <p class="lead">Score ${avg.toFixed(1)}/5 · ${v.t}</p>
-    ${todo?`<h3>Before you pitch, fix:</h3><ul>${todo}</ul>`:`<p>No red flags. Rehearse it out loud twice and time yourself.</p>`}
-    <p class="note">PitchPilot v0.1 runs in your browser. Your answers stay on this device only.</p>
-  </div>`;
-  actions(`<button class="btn ghost" onclick="go(4)">View my pitch</button><span class="grow"></span><button class="btn primary" onclick="resetAll()">Start a new pitch</button>`);
+  <div class="hero">${pip(150)}<h1>You landed!</h1><p class="muted" style="font-size:18px">${v.t}. ${weak.length? "Fix these before the real thing:" : "No red flags. Rehearse it out loud twice and time yourself."}</p></div>
+  <div class="tiles">
+    <div class="tile c1"><b>${avg.toFixed(1)}</b><span>Readiness</span></div>
+    <div class="tile c2"><b>${weak.length}</b><span>Weak spots</span></div>
+    <div class="tile c3"><b>${answered}/4</b><span>Investor Qs</span></div>
+  </div>
+  ${weak.map(c=>`<div class="card crit"><div class="top2"><span class="name">${c.name}</span><span class="pill" style="background:var(--red-soft);color:var(--red-ink)">Weak · ${c.s}/5</span></div><p class="why" style="margin:0">${esc(c.why)}</p></div>`).join("")}
+  <p class="note" style="margin-top:16px">PitchPilot v0.5 uses Google Gemini. Your progress is saved on this device only; nothing is stored on our side.</p>`;
+  bar(`<button class="btn ghost" onclick="go(4)">View my pitch</button><span class="grow"></span><button class="btn primary" onclick="S=fresh();save();render()">New pitch</button>`);
 }
 
-/* demo deep-links for screenshots: ?demo=1..6 loads the example at that step */
+/* demo deep-links for screenshots: ?demo=N loads the example at that step; &q=i&fb=1 for checklist feedback */
 (function(){
-  const m=location.search.match(/demo=(\d)/);
-  if(m){ S=Object.assign(fresh(),JSON.parse(JSON.stringify(EXAMPLE)),{step:+m[1],confirmed:{facts:true,score:true,pitch:+m[1]>4}});
-    S.qa = +m[1]>=5 ? {evidence0:"We talked to friends and they liked it.", customer1:"Our first customers are first-year students at our own school. We will reach them through the student council and orientation week, about 1,200 students.", solution2:"", team:""} : {};
+  const qs=new URLSearchParams(location.search), d=qs.get("demo");
+  if(d!==null){
+    S=Object.assign(fresh(),JSON.parse(JSON.stringify(EXAMPLE)),{step:+d, q:+(qs.get("q")||0), fb:qs.get("fb")==="1", confirmed:{facts:true,score:true,pitch:+d>4}});
+    S.qa = +d>=5 ? {evidence0:"We talked to friends and they liked it.", model1:"Universities pay a yearly licence of about 15,000 zł, and two student-support offices said they would trial it.", problem2:"", team:""} : {};
   }
+  if(d!==null && qs.get("live")==="1"){ document.getElementById("app").innerHTML='<p class="note">Calling Gemini…</p>';
+    (async()=>{ await aiScore(); if(+d>=4) await aiPitch(); if(+d>=5) await aiQuestions(); save(); render(); })(); return; }
   render();
 })();
 </script>
