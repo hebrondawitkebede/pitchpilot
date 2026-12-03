@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PitchPilot – pre-flight check for your pitch</title>
+<meta name="description" content="PitchPilot is an AI pitch coach that turns a rough idea into a one-page pitch, and tells you honestly what is weak.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23EF8057'/%3E%3Cpath d='M22 42 42 22M27 22h15v15' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#173122; --pine:#21402D; --ink:#16261D; --moss:#5E7871; --line:#DCD2C3; --line-soft:#E8E0D3;
+    --cream:#F5F0E6; --paper:#FBF9F4; --white:#fff;
+    --lime:#6EC32B; --lime-dark:#5AA727; --coral:#EF8057; --coral-dark:#C9603C;
+    --good:#4E9A1F; --mid:#C9962E; --weak:#D3635C; --teal:#2F8F7A;
+    --radius:10px;
+    --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:"Instrument Serif",Georgia,serif;
+    --mono:"Space Mono",ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.5;-webkit-font-smoothing:antialiased}
+  header{background:var(--forest);color:var(--cream)}
+  .bar{max-width:880px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.02em}
+  .logo span{color:var(--cream)}
+  .ver{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--lime);white-space:nowrap}
+  .reset{background:none;border:1px solid rgba(245,240,230,.28);color:var(--cream);border-radius:6px;padding:5px 12px;font:500 13px var(--sans);cursor:pointer}
+  .steps{max-width:880px;margin:0 auto;padding:0 20px 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .step{font-family:var(--mono);font-size:10.5px;color:rgba(245,240,230,.45);text-transform:uppercase;letter-spacing:.08em}
+  .step i{display:block;height:3px;border-radius:2px;background:rgba(245,240,230,.14);margin-bottom:7px}
+  .step.done i{background:rgba(110,195,43,.5)} .step.on i{background:var(--lime)} .step.on,.step.done{color:var(--cream)}
+  main{max-width:880px;margin:0 auto;padding:28px 20px 120px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px;margin-bottom:18px}
+  h1,h2,h3{font-weight:600;letter-spacing:-.025em;margin:0 0 10px;color:var(--forest)}
+  h1{font-size:clamp(30px,5.2vw,44px);line-height:1.05} h2{font-size:26px;line-height:1.15} h3{font-size:17px}
+  h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  p.lead{font-size:16.5px;color:var(--moss);margin:0 0 18px}
+  label{display:block;font-weight:600;font-size:15px;margin:18px 0 6px}
+  .hint{font-weight:400;color:var(--moss);font-size:13px;display:block;margin-top:2px}
+  textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--white);transition:border .15s,box-shadow .15s}
+  textarea{min-height:96px;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(110,195,43,.18)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn{font:600 15px var(--sans);border:0;border-radius:6px;padding:13px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:14px}
+  .btn.primary{background:var(--lime);color:#fff} .btn.primary:hover{background:var(--lime-dark)}
+  .btn.primary::after{content:"\2197";font-size:15px}
+  .btn.ghost{background:transparent;color:var(--forest);border:1px solid var(--line)}
+  .btn.ghost:hover{background:var(--paper)}
+  .btn.link{background:none;color:var(--forest);padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .actions{position:fixed;left:0;right:0;bottom:0;background:rgba(251,249,244,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:5}
+  .actions .in{max-width:880px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center}
+  .actions .in .grow{flex:1;font-size:13px;color:var(--moss)}
+  .human{display:flex;gap:12px;align-items:flex-start;background:#FCEDE5;border:1px solid #F1C6B2;border-radius:8px;padding:14px 16px;margin-top:20px}
+  .human input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--coral-dark)}
+  .human label{margin:0;font-weight:400;font-size:15px}
+  .human b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-dark);display:block;margin-bottom:2px}
+  .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:3px 8px;border-radius:4px}
+  .tag.ai{background:#DCEFE9;color:var(--teal)} .tag.you{background:#FBE3D9;color:var(--coral-dark)}
+  .crit{border-top:1px solid var(--line-soft);padding:16px 0 4px}
+  .crit:first-of-type{border-top:0}
+  .crit .top{display:flex;align-items:center;gap:12px}
+  .crit .name{font-weight:600;flex:1}
+  .meter{display:flex;gap:3px}.meter i{width:16px;height:6px;border-radius:1px;background:var(--line-soft)}
+  .score{font-family:var(--mono);font-weight:700;width:46px;text-align:right;font-size:14px}
+  .why{font-size:14.5px;color:var(--moss);margin:6px 0 0}
+  .verdict{display:flex;align-items:center;gap:20px;padding:20px 22px;border-radius:8px;background:var(--forest);color:var(--cream);margin:6px 0 10px}
+  .verdict .big{font-family:var(--serif);font-size:56px;line-height:.9}
+  .verdict small{display:block;color:rgba(245,240,230,.65);font-size:14px}
+  .verdict .big small{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;margin-top:6px;white-space:nowrap}
+  .pitch{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:26px}
+  .pitch h3{font-size:23px;line-height:1.2}
+  .pitch .sec{margin-top:16px}
+  .pitch .sec b{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--moss);margin-bottom:3px}
+  .pitch [contenteditable]{outline:none;border-radius:4px;padding:2px 4px;margin:0 -4px}
+  .pitch [contenteditable]:focus{background:var(--cream)}
+  .verify{background:#F6EBC8;border-bottom:1.5px dotted var(--mid);cursor:help}
+  .missing{color:var(--weak);font-weight:600}
+  .q{border:1px solid var(--line);background:var(--white);border-radius:8px;padding:16px 18px;margin-top:14px}
+  .q .who{font-family:var(--mono);font-size:10.5px;color:var(--moss);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+  .q textarea{background:var(--paper)}
+  .react{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--cream)}
+  .note{font-size:13.5px;color:var(--moss)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:26px 0 10px;border-top:1px solid var(--line)}
+  .grid3 div{padding:16px 16px 4px 0;font-size:14.5px;color:var(--moss)}
+  .grid3 div+div{padding-left:16px;border-left:1px solid var(--line)}
+  .grid3 b{display:block;color:var(--forest);font-size:15.5px;margin-bottom:4px}
+  .grid3 b span{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--coral-dark);display:block;letter-spacing:.08em;margin-bottom:6px}
+  .thinking{display:flex;align-items:center;gap:10px;color:var(--moss);padding:30px 0;justify-content:center;font-family:var(--mono);font-size:13px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:b 1s infinite alternate}
+  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+  @keyframes b{to{opacity:.2;transform:translateY(-4px)}}
+  @media (max-width:640px){
+    .card{padding:22px}.row,.grid3{grid-template-columns:1fr}
+    .grid3 div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+    .step{font-size:0}.step i{margin:0}
+    .bar{padding:12px 16px}.ver{display:none}
+    main{padding:16px 12px 120px}
+    .actions .in .grow{display:none}.actions .btn{flex:1 1 auto;white-space:nowrap;padding:13px 12px;gap:8px}.actions .btn.link{flex:0 0 auto;font-size:14px}
+    .verdict .big{font-size:46px}
+  }
+  @media print{header,.actions,.noprint{display:none!important}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#EF8057"/><path d="M22 42 42 22M27 22h15v15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>PitchPilot</span>
+    </div>
+    <span class="ver" title="In v0.1 the AI responses are simulated by rules, not a language model">v0.1 / simulated AI</span>
+    <button class="reset" onclick="resetAll()">Start over</button>
+  </div>
+  <div class="steps" id="steps"></div>
+</header>
+<main id="app"></main>
+<div class="actions" id="actions"></div>
+
+<script>
+/* ---------------- PitchPilot v0.1 ----------------
+   Flow: Welcome → 1 Pre-flight (idea) → 2 Checklist (follow-up questions)
+         → 3 Instruments (rubric score) → 4 Flight plan (one-page pitch) → 5 Turbulence (investor Q&A) → Landed
+   v0.1 simulates the AI with transparent rules; v0.5 swaps in a language model behind the same steps. */
+
+const STAGES = ["Pre-flight","Checklist","Instruments","Flight plan","Turbulence"];
+const KEY = "pitchpilot.v01";
+let S = load() || fresh();
+
+function fresh(){ return {step:0, idea:"", context:"Startup competition", ask:"", answers:{}, confirmed:{}, edits:{}, qa:{}}; }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function go(n){ S.step=n; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function resetAll(){ if(confirm("Start a new pitch? Your current answers will be cleared.")){ S=fresh(); save(); render(); } }
+const esc = s => String(s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const words = s => (s||"").trim().split(/\s+/).filter(Boolean);
+
+/* ---------- the five checklist questions ---------- */
+const QUESTIONS = [
+  {id:"problem",  label:"What problem are you solving?", hint:"Describe the pain. How often does it happen, and what does it cost the person who has it?"},
+  {id:"customer", label:"Who exactly has this problem?", hint:"Name one specific group, not \"everyone\". Where are they, and how many of them are there?"},
+  {id:"solution", label:"How does your solution fix it?", hint:"What does the user do differently with your product? Keep it to 2–3 sentences."},
+  {id:"evidence", label:"What evidence shows people want this?", hint:"Interviews, a survey, a waitlist, pre-orders, a pilot. If you have none yet, say so. That is fine at this stage."},
+  {id:"model",    label:"How will it make money?", hint:"Who pays, how much, and how often?"}
+];
+
+/* ---------- simulated AI: transparent rubric rules (v0.1) ---------- */
+const RX = {
+  num:/\d/,
+  vague:/\b(everyone|everybody|anyone|all people|people in general|the world|the whole market)\b/i,
+  segment:/\b(students?|universit|founders?|SMEs?|small business|companies|club|parents|teachers|doctors|freelancers|restaurants?|shops?|retailers?|landlords?|tenants?|city|country|aged?|managers?|employees|startups?)\b/i,
+  evidence:/\b(interview|interviewed|survey|surveyed|talked|spoke|asked|tested|pilot|waitlist|signed up|sign-ups|pre-?orders?|paid|users said|customers said|feedback|LOI|letters? of intent)\b/i,
+  noEvidence:/\b(none|not yet|no evidence|haven'?t|have not|no data|nothing yet)\b/i,
+  money:/(€|\$|£|zł|pln|eur|usd|per month|monthly|subscription|fee|commission|licen[cs]e|freemium|price|pricing|charge|pay|sponsor|ads?\b|advertis)/i
+};
+function quote(s,n=14){ const w=words(s); return "“"+w.slice(0,n).join(" ")+(w.length>n?"…":"")+"”"; }
+function overlap(a,b){ const A=new Set(words(a.toLowerCase()).filter(w=>w.length>4)); return words(b.toLowerCase()).filter(w=>w.length>4&&A.has(w)).length; }
+const clamp = v => Math.max(1,Math.min(5,v));
+
+function scoreAll(a){
+  const out=[];
+  // 1 Problem clarity
+  { const t=a.problem||"", n=words(t).length; let s=n<8?1:n<20?2:n<40?3:4; let why;
+    if(RX.num.test(t)) s++;
+    why = n<8 ? "Weak. Your problem statement is too short to judge. Say who suffers, how often and what it costs."
+        : `You wrote ${quote(t)}. ` + (RX.num.test(t) ? "You quantify the pain. Good." : "Add a number (how often, or how much time or money is lost). Without one, the pain sounds hypothetical.");
+    out.push({id:"problem",name:"Problem clarity",s:clamp(s),why}); }
+  // 2 Customer specificity
+  { const t=a.customer||""; let s=2, why;
+    if(RX.vague.test(t)){ s=1; why=`Weak. ${quote(t,8)} is not a customer segment. Investors hear "everyone" as "no one in particular".`; }
+    else { if(RX.segment.test(t)) s++; if(RX.num.test(t)) s++; if(words(t).length>15) s++;
+      why = `You named ${quote(t,10)}. ` + (RX.num.test(t)?"You sized the group. Good.":"Say how many of them exist, or how many you can reach first."); }
+    out.push({id:"customer",name:"Customer specificity",s:clamp(s),why}); }
+  // 3 Evidence of need
+  { const t=a.evidence||""; let s, why;
+    if(!RX.evidence.test(t) || (RX.noEvidence.test(t) && !RX.num.test(t))){ s=1; why="Weak. No evidence of demand yet. \"No market need\" is the #1 or #2 reason startups fail (CB Insights). Talk to 5 potential customers before you pitch."; }
+    else if(/\b(friends?|family|parents|my mum|my mom|classmates)\b/i.test(t) && !RX.num.test(t)){ s=2; why=`Weak. You cite ${quote(t,12)}. Friends and family are polite, so that is encouragement, not evidence. Interview 5 strangers who have the problem.`; }
+    else { s=3; if(RX.num.test(t)) s++; if(/\b([1-9]\d+|\d+\s?%)/.test(t)) s++;
+      why=`You cite ${quote(t,12)}. ` + (s>=5?"Concrete, quantified evidence. This is your strongest line, so lead with it.":"Make it concrete: how many people, and what exactly did they say or do?"); }
+    out.push({id:"evidence",name:"Evidence of need",s:clamp(s),why}); }
+  // 4 Solution fit
+  { const t=a.solution||"", n=words(t).length; let s=n<8?1:n<25?3:3; const ov=overlap(a.problem||"",t); let why;
+    if(ov>0) s++; if(n>70) s--; if(n>=8 && n<=60) s++;
+    why = n<8 ? "Weak. It is not clear what the product does." :
+      (ov>0 ? "Your solution answers the problem you described, using the same terms. Good." : "Your solution does not clearly refer back to the problem. Spell out how it removes the pain.") + (n>70?" It is long, too. Investors read a deck in under 4 minutes.":"");
+    out.push({id:"solution",name:"Solution fit",s:clamp(s),why}); }
+  // 5 Business model
+  { const t=a.model||""; let s, why;
+    if(!RX.money.test(t)){ s=words(t).length>5?2:1; why="Weak. It is unclear who pays and how. Name the payer, the price and how often they pay."; }
+    else { s=3; if(RX.num.test(t)) s+=2; why=`You wrote ${quote(t,10)}. ` + (RX.num.test(t)?"You have a payer and a price. Good.":"Add a price point, even a first guess you will test."); }
+    out.push({id:"model",name:"Business model",s:clamp(s),why}); }
+  return out;
+}
+function verdict(avg,min){
+  if(avg>=4 && min>=3) return {t:"Cleared for take-off", c:"var(--good)", d:"Your idea holds up. Tighten the wording and rehearse."};
+  if(avg>=2.6) return {t:"Taxiing", c:"var(--mid)", d:"Promising, but fix the weak instruments before you pitch."};
+  return {t:"Not ready for take-off", c:"var(--weak)", d:"An investor would stop you early. Fix the red items first."};
+}
+const band = s => s>=4?"var(--good)":s>=3?"var(--mid)":"var(--weak)";
+
+/* ---------- pitch draft (structure only: never invents facts) ---------- */
+function firstSentence(t){ const m=(t||"").trim().match(/^[^.!?]+[.!?]?/); return m?m[0].trim():""; }
+function markNumbers(html){ return html.replace(/(\d[\d.,]*\s?(%|€|zł|PLN|EUR|k\b|K\b|million\b|m\b)?)/g,'<span class="verify" title="Check this number against your source before pitching">$1</span>'); }
+function tagline(name){
+  let t = name ? (S.idea||"").replace(/^[^:–-]+[:–-]\s*/, "") : (S.idea||"");
+  t = firstSentence(t).replace(/[.]$/,"");
+  const w = words(t); t = w.slice(0,14).join(" ") + (w.length>14 ? "…" : "");
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return name ? name + ": " + t : (t || "Our idea");
+}
+function draft(){
+  const a=S.answers, name=(S.idea.match(/^([A-Z][\w-]+)\s*[:–-]/)||[])[1];
+  const sec=(label,key,text,missing)=>({label,key,html: text? markNumbers(esc(text)) : `<span class="missing">${missing}</span>`});
+  return {
+    title: S.edits.title || tagline(name),
+    secs:[
+      sec("The problem","problem",a.problem,"Missing. Describe the problem."),
+      sec("Who has it","customer",a.customer,"Missing. Name your customer."),
+      sec("Our solution","solution",a.solution,"Missing. Describe the solution."),
+      sec("Proof people want it","evidence", RX.evidence.test(a.evidence||"")&&!(RX.noEvidence.test(a.evidence)&&!RX.num.test(a.evidence)) ? a.evidence : "", "No evidence yet. Add interviews or a survey before you pitch."),
+      sec("How we make money","model",a.model,"Missing. Who pays, and how much?"),
+      sec("Our ask","ask",S.ask,"Add what you want from the audience: funding, mentors, pilot users.")
+    ]};
+}
+
+/* ---------- investor Q&A ---------- */
+const BANK = {
+  problem:["How do you know this problem is painful enough that people will pay to fix it?","What do people do about this problem today, and why isn't that good enough?"],
+  customer:["Who is your very first customer, by name or by type, and how will you reach them?","How big is your reachable market in the next 12 months?"],
+  evidence:["How many potential customers have you spoken to, and what did they say?","What is the strongest signal of demand you have, beyond your own opinion?"],
+  solution:["Why can't a big player copy this in three months?","What is the one feature you would keep if you had to cut everything else?"],
+  model:["Who signs the cheque, and how much will they pay?","What does it cost you to win one customer, and what is one worth?"]
+};
+function questions(){
+  const sc=scoreAll(S.answers).sort((x,y)=>x.s-y.s);
+  const qs=sc.slice(0,3).map((c,i)=>({id:c.id+i, crit:c.name, q:BANK[c.id][0]}));
+  qs.push({id:"team", crit:"Team", q:"Why are you the right people to build this?"});
+  return qs;
+}
+function react(ans){
+  const n=words(ans).length;
+  if(!n) return "";
+  if(n<12) return {c:"var(--weak)", t:"Investor reaction: \"That's thin. Can you be more specific?\" A short answer reads as uncertainty."};
+  if(RX.evidence.test(ans)||RX.num.test(ans)) return {c:"var(--good)", t:"Investor reaction: \"Okay, that's convincing.\" You backed the claim with a fact or a number."};
+  return {c:"var(--mid)", t:"Investor reaction: \"Plausible, but that's an opinion.\" You assert rather than prove. Add one fact, number or customer quote."};
+}
+
+/* ---------- example for demos ---------- */
+const EXAMPLE = {
+  idea:"StudySwap: a campus app where students trade lecture notes and short tutoring sessions using credits instead of money.",
+  context:"Startup competition", ask:"We are looking for 2 universities to run a one-semester pilot.",
+  answers:{
+    problem:"Students struggle to catch up after missing lectures, and private tutoring costs 80–120 zł per hour, which most of them cannot afford every week.",
+    customer:"Undergraduate business and economics students at Warsaw universities, about 60,000 people, starting with first-years at our own school.",
+    solution:"Students earn credits by uploading good notes or tutoring for 30 minutes, then spend those credits to get help in subjects where they are weak.",
+    evidence:"We talked to some friends and they liked the idea.",
+    model:"Free for students. Universities pay a licence so they can offer it as part of student support."
+  }
+};
+function loadExample(){ S=Object.assign(fresh(),JSON.parse(JSON.stringify(EXAMPLE)),{step:1}); save(); render(); }
+
+/* ---------- rendering ---------- */
+function renderSteps(){
+  document.getElementById("steps").innerHTML = STAGES.map((s,i)=>`<div class="step ${S.step===i+1?"on":S.step>i+1?"done":""}"><i></i>${i+1}. ${s}</div>`).join("");
+}
+function actions(html){ document.getElementById("actions").innerHTML = `<div class="in">${html}</div>`; }
+function thinking(msg, then){
+  document.getElementById("app").innerHTML = `<div class="card"><div class="thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ${msg}</div></div>`;
+  actions(""); setTimeout(then, 900);
+}
+
+function render(){
+  renderSteps(); const app=document.getElementById("app");
+  const views=[welcome,preflight,checklist,instruments,flightplan,turbulence,landed];
+  views[S.step](app);
+}
+
+function welcome(app){
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Pre-flight check for your pitch</div>
+    <h1>Turn a rough idea into a pitch an investor reads in <em>two minutes.</em></h1>
+    <p class="lead">PitchPilot asks the questions a judge would ask, scores your idea honestly and drafts a one-page pitch. It is a coach, not a cheerleader. If something is weak, it says so.</p>
+    <div class="grid3">
+      <div><b><span>01</span>Interrogate</b>Five questions about the problem, customer, evidence and money.</div>
+      <div><b><span>02</span>Score</b>A transparent rubric, with every score justified from your own words.</div>
+      <div><b><span>03</span>Pitch &amp; rehearse</b>A one-page pitch draft, then a tough investor Q&amp;A.</div>
+    </div>
+    <p class="note">You stay in control. You confirm the facts, approve every draft and decide what goes into the final pitch. PitchPilot never invents market data.</p>
+  </div>`;
+  actions(`<span class="grow">Takes about 5 minutes. Nothing is stored online.</span><button class="btn ghost" onclick="loadExample()">Try an example</button><button class="btn primary" onclick="go(1)">Start my pitch</button>`);
+}
+
+function preflight(app){
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Step 1 · Pre-flight</div>
+    <h2>Describe your idea in plain words</h2>
+    <p class="lead">Two or three sentences is enough. Messy is fine. That is what we are here for.</p>
+    <label for="idea">Your idea <span class="hint">Start with the name if you have one, e.g. "StudySwap: …"</span></label>
+    <textarea id="idea" placeholder="e.g. An app that helps students…">${esc(S.idea)}</textarea>
+    <div class="row">
+      <div><label for="ctx">Where will you pitch?</label>
+        <select id="ctx">${["Startup competition","Investor meeting","Course assignment","Club or society board","Sponsor or partner"].map(o=>`<option ${o===S.context?"selected":""}>${o}</option>`).join("")}</select></div>
+      <div><label for="ask">What do you want from them? <span class="hint">Optional</span></label>
+        <input id="ask" value="${esc(S.ask)}" placeholder="e.g. €20k pre-seed, a pilot, mentors"></div>
+    </div>
+  </div>`;
+  const sync=()=>{ S.idea=idea.value; S.context=ctx.value; S.ask=ask.value; save(); nextBtn.disabled=words(S.idea).length<5; };
+  ["idea","ctx","ask"].forEach(id=>document.getElementById(id).addEventListener("input",sync));
+  actions(`<button class="btn ghost" onclick="go(0)">Back</button><span class="grow">At least 5 words, please.</span><button class="btn primary" id="nextBtn" onclick="thinking('Preparing your checklist…',()=>go(2))">Continue</button>`);
+  sync();
+}
+
+function checklist(app){
+  const ideaShort = quote(S.idea,12);
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Step 2 · Checklist <span class="tag ai">AI asks</span> <span class="tag you">You answer</span></div>
+    <h2>Five questions a judge would ask</h2>
+    <p class="lead">For ${esc(ideaShort)}: answer with facts you actually know. Leave a gap rather than guess, and PitchPilot will flag it.</p>
+    ${QUESTIONS.map((q,i)=>`
+      <label for="q_${q.id}">${i+1}. ${q.label}<span class="hint">${q.hint}</span></label>
+      <textarea id="q_${q.id}" data-id="${q.id}">${esc(S.answers[q.id])}</textarea>`).join("")}
+    <div class="human"><input type="checkbox" id="c2" ${S.confirmed.facts?"checked":""}><label for="c2"><b>Human checkpoint</b> these answers are true to the best of my knowledge. I have not made up numbers.</label></div>
+  </div>`;
+  app.querySelectorAll("textarea").forEach(t=>t.addEventListener("input",()=>{S.answers[t.dataset.id]=t.value;save();upd();}));
+  c2.addEventListener("change",()=>{S.confirmed.facts=c2.checked;save();upd();});
+  actions(`<button class="btn ghost" onclick="go(1)">Back</button><span class="grow" id="cnt"></span><button class="btn primary" id="nextBtn" onclick="thinking('Reading your instruments…',()=>go(3))">Score my idea</button>`);
+  function upd(){ const done=QUESTIONS.filter(q=>words(S.answers[q.id]).length>=3).length; cnt.textContent=`${done}/5 answered`; nextBtn.disabled=!(done>=3&&S.confirmed.facts); }
+  upd();
+}
+
+function instruments(app){
+  const sc=scoreAll(S.answers), avg=sc.reduce((a,c)=>a+c.s,0)/sc.length, v=verdict(avg,Math.min(...sc.map(c=>c.s)));
+  const weakest=[...sc].sort((a,b)=>a.s-b.s)[0];
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Step 3 · Instruments <span class="tag ai">AI scores</span></div>
+    <h2>Your <em>honest</em> scorecard</h2>
+    <div class="verdict" style="border-left:8px solid ${v.c}"><div class="big">${avg.toFixed(1)}<small style="font-size:13px">out of 5</small></div><div><b style="font-size:18px">${v.t}</b><small>${v.d}</small></div></div>
+    ${sc.map(c=>`<div class="crit"><div class="top"><span class="name">${c.name}</span><span class="meter">${[1,2,3,4,5].map(k=>`<i style="background:${k<=c.s?band(c.s):"var(--line)"}"></i>`).join("")}</span><span class="score" style="color:${band(c.s)}">${c.s}/5</span></div><p class="why">${esc(c.why)}</p></div>`).join("")}
+    <p class="note" style="margin-top:16px">Fix first: <b>${weakest.name}</b>. Every score is based only on what you wrote. Change an answer and the score changes.</p>
+    <div class="human"><input type="checkbox" id="c3" ${S.confirmed.score?"checked":""}><label for="c3"><b>Human checkpoint</b> I have read the weak spots. I will draft anyway, or go back and improve my answers.</label></div>
+  </div>`;
+  c3.addEventListener("change",()=>{S.confirmed.score=c3.checked;save();nextBtn.disabled=!c3.checked;});
+  actions(`<button class="btn ghost" onclick="go(2)">Improve answers</button><span class="grow"></span><button class="btn primary" id="nextBtn" ${S.confirmed.score?"":"disabled"} onclick="thinking('Drafting your one-page pitch…',()=>go(4))">Draft my pitch</button>`);
+}
+
+function flightplan(app){
+  const d=draft();
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Step 4 · Flight plan <span class="tag ai">AI drafts</span> <span class="tag you">You edit &amp; approve</span></div>
+    <h2>Your one-page pitch</h2>
+    <p class="lead">Problem first, product second. It is short enough to read in under two minutes. Click any text to edit it. <span class="verify">Highlighted numbers</span> need a source before you pitch.</p>
+    <div class="pitch" id="pitch">
+      <h3 contenteditable="true" data-k="title">${esc(d.title)}</h3>
+      ${d.secs.map(s=>`<div class="sec"><b>${s.label}</b><div contenteditable="true" data-k="${s.key}">${S.edits[s.key]||s.html}</div></div>`).join("")}
+    </div>
+    <div class="human"><input type="checkbox" id="c4" ${S.confirmed.pitch?"checked":""}><label for="c4"><b>Human checkpoint</b> I approve this draft. Every claim in it is mine and I can back it up.</label></div>
+  </div>`;
+  pitch.querySelectorAll("[contenteditable]").forEach(el=>el.addEventListener("input",()=>{S.edits[el.dataset.k]= el.dataset.k==="title"? el.textContent : el.innerHTML; save();}));
+  c4.addEventListener("change",()=>{S.confirmed.pitch=c4.checked;save();nextBtn.disabled=!c4.checked;});
+  actions(`<button class="btn ghost" onclick="go(3)">Back</button><button class="btn link noprint" onclick="window.print()">Print / PDF</button><span class="grow"></span><button class="btn primary" id="nextBtn" ${S.confirmed.pitch?"":"disabled"} onclick="thinking('An investor is reading your pitch…',()=>go(5))">Face the investor</button>`);
+}
+
+function turbulence(app){
+  const qs=questions();
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Step 5 · Turbulence <span class="tag ai">AI plays investor</span> <span class="tag you">You answer</span></div>
+    <h2>Four tough questions</h2>
+    <p class="lead">These are aimed at your weakest scores. Answer as you would in the room, then read the reaction.</p>
+    ${qs.map((q,i)=>`<div class="q"><div class="who">Investor · on ${q.crit}</div><b>${i+1}. ${q.q}</b>
+      <textarea data-id="${q.id}" style="margin-top:10px;min-height:72px" placeholder="Your answer…">${esc(S.qa[q.id])}</textarea>
+      <div class="react" id="r_${q.id}" hidden></div></div>`).join("")}
+  </div>`;
+  const show=(id,val)=>{ const r=react(val), el=document.getElementById("r_"+id); if(!r){el.hidden=true;return;} el.hidden=false; el.style.borderLeft="4px solid "+r.c; el.textContent=r.t; };
+  app.querySelectorAll("textarea").forEach(t=>{ show(t.dataset.id,t.value); t.addEventListener("change",()=>{S.qa[t.dataset.id]=t.value;save();show(t.dataset.id,t.value);}); t.addEventListener("blur",()=>show(t.dataset.id,t.value)); });
+  actions(`<button class="btn ghost" onclick="go(4)">Back to pitch</button><span class="grow">Reactions appear when you leave an answer box.</span><button class="btn primary" onclick="go(6)">Finish</button>`);
+}
+
+function landed(app){
+  const sc=scoreAll(S.answers), avg=sc.reduce((a,c)=>a+c.s,0)/sc.length, v=verdict(avg,Math.min(...sc.map(c=>c.s)));
+  const todo=sc.filter(c=>c.s<=2).map(c=>`<li><b>${c.name}:</b> ${esc(c.why)}</li>`).join("");
+  app.innerHTML = `
+  <div class="card">
+    <div class="kicker">Landed</div>
+    <h1>Your pitch is ready to rehearse.</h1>
+    <p class="lead">Score ${avg.toFixed(1)}/5 · ${v.t}</p>
+    ${todo?`<h3>Before you pitch, fix:</h3><ul>${todo}</ul>`:`<p>No red flags. Rehearse it out loud twice and time yourself.</p>`}
+    <p class="note">PitchPilot v0.1 runs in your browser. Your answers stay on this device only.</p>
+  </div>`;
+  actions(`<button class="btn ghost" onclick="go(4)">View my pitch</button><span class="grow"></span><button class="btn primary" onclick="resetAll()">Start a new pitch</button>`);
+}
+
+/* demo deep-links for screenshots: ?demo=1..6 loads the example at that step */
+(function(){
+  const m=location.search.match(/demo=(\d)/);
+  if(m){ S=Object.assign(fresh(),JSON.parse(JSON.stringify(EXAMPLE)),{step:+m[1],confirmed:{facts:true,score:true,pitch:+m[1]>4}});
+    S.qa = +m[1]>=5 ? {evidence0:"We talked to friends and they liked it.", customer1:"Our first customers are first-year students at our own school. We will reach them through the student council and orientation week, about 1,200 students.", solution2:"", team:""} : {};
+  }
+  render();
+})();
+</script>
+</body>
+</html>
