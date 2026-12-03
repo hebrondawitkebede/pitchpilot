@@ -152,7 +152,7 @@
 <div class="bar" id="bar"></div>
 
 <script>
-/* ---------------- PitchPilot v0.5 (Gemini) ----------------
+/* ---------------- PitchPilot v1.0 (Gemini) ----------------
    Flow: Welcome → 1 Pre-flight (idea) → 2 Checklist (one question at a time, instant feedback)
          → checkpoint → 3 Instruments (scorecard) → 4 Flight plan (one-page pitch) → 5 Turbulence (investor Q&A) → Landed
    v0.1 simulates the AI with transparent rules; v0.5 swaps in a language model behind the same steps. */
@@ -266,11 +266,11 @@ function scores(){
     return a ? {...c, s:clamp(Math.round(+a.score||1)), why:String(a.why||"")+(a.fix?" Fix: "+a.fix:""), src:"ai"} : c; });
 }
 const aiLive = () => !!(S.ai && S.ai.sig===sig());
-async function aiScore(){ try{ const r=await ai("score"); S.ai={sig:sig(),scores:r.scores}; }catch(e){ S.ai=null; } S.aiPitch=null; S.aiQs=null; S.aiReact={}; save(); }
+async function aiScore(){ if(S.ai && S.ai.sig===sig()) return; try{ const r=await ai("score"); S.ai={sig:sig(),scores:r.scores}; }catch(e){ S.ai=null; } S.aiPitch=null; S.aiQs=null; S.aiReact={}; save(); }
 async function aiPitch(){ if(S.aiPitch&&S.aiPitch.sig===sig()) return; try{ const r=await ai("pitch"); S.aiPitch={...r,sig:sig()}; }catch(e){} save(); }
 async function aiQuestions(){ if(S.aiQs&&S.aiQs.sig===sig()) return;
   try{ const weakest=[...scores()].sort((a,b)=>a.s-b.s).slice(0,3).map(c=>c.name);
-       const r=await ai("questions",{weakest}); if(r.questions&&r.questions.length) S.aiQs={sig:sig(),list:r.questions.slice(0,4)}; }catch(e){} save(); }
+       const r=await ai("questions",{weakest}); if(r.questions&&r.questions.length){ let l=r.questions.slice(0,4); if(l.length<4 && !l.some(q=>/team/i.test(q.crit||""))) l.push({crit:"Team",q:"Why are you the right people to build this?"}); S.aiQs={sig:sig(),list:l}; } }catch(e){} save(); }
 async function aiReact(id,q,answer){ try{ const r=await ai("react",{question:q,answer}); S.aiReact=S.aiReact||{}; S.aiReact[id]={a:answer,r}; save(); return r; }catch(e){ return null; } }
 
 /* ---------- pitch draft (structure only: never invents facts) ---------- */
@@ -346,7 +346,7 @@ function progress(){
 }
 function topbar(){
   const el=document.getElementById("top");
-  if(S.step===0){ el.innerHTML=`<div class="in"><div class="brand">${pip(40)}PitchPilot</div><span class="chip" title="Scoring, pitch drafting and the investor run on Google Gemini, with rule-based backup">v0.5 · Gemini AI</span></div>`; return; }
+  if(S.step===0){ el.innerHTML=`<div class="in"><div class="brand">${pip(40)}PitchPilot</div><span class="chip" title="Scoring, pitch drafting and the investor run on Google Gemini, with rule-based backup">v1.0 · Gemini AI</span></div>`; return; }
   const idx = S.step===2.5?1:Math.min(4,Math.floor(S.step)-1);
   el.innerHTML=`<div class="in"><button class="x" title="Start over" onclick="resetAll()">✕</button>
     <div class="prog"><i style="width:${progress()}%"></i></div>
@@ -356,7 +356,8 @@ function bar(html, cls=""){ const b=document.getElementById("bar"); b.className=
 function thinking(msg, then, work){
   document.getElementById("app").innerHTML = `<div class="thinking">${pip(110)}<div class="dots"><i></i><i></i><i></i></div>${msg}</div>`;
   bar("");
-  Promise.all([new Promise(r=>setTimeout(r,900)), work?work().catch(()=>{}):null]).then(then);
+  const slow=setTimeout(()=>{ const t=document.querySelector(".thinking"); if(t) t.insertAdjacentHTML("beforeend",'<small style="font-size:14px">Gemini is busy, still working. If it takes too long, Pip switches to the offline rules.</small>'); },6000);
+  Promise.all([new Promise(r=>setTimeout(r,900)), work?work().catch(()=>{}):null]).then(()=>{ clearTimeout(slow); then(); });
 }
 function render(){
   topbar();
@@ -468,9 +469,9 @@ function turbulence(app){
   const qs=questions();
   app.innerHTML = `
   <div class="eyebrow">Step 5 · Turbulence <span class="tag ai" style="margin-left:6px">AI plays investor</span></div>
-  <h2>Four tough questions</h2>
+  <h2>${["","One","Two","Three","Four"][qs.length]||qs.length} tough questions</h2>
   <p class="muted">They're aimed at your weakest scores. Answer as you would in the room.</p>
-  ${qs.map((q,i)=>`<div class="chat"><div class="vc">VC</div><div class="bubble"><div class="who">Investor · on ${q.crit}</div>${i+1}. ${q.q}</div></div>
+  ${qs.map((q,i)=>`<div class="chat"><div class="vc">VC</div><div class="bubble"><div class="who">Investor · on ${esc(q.crit)}</div>${i+1}. ${esc(q.q)}</div></div>
     <div class="answer"><textarea data-id="${q.id}" placeholder="Your answer…">${esc(S.qa[q.id])}</textarea><div class="react" id="r_${q.id}" hidden></div></div>`).join("")}`;
   const qmap=Object.fromEntries(qs.map(q=>[q.id,q.q]));
   const show=(id,val)=>{ const c=(S.aiReact||{})[id]; const r=(c&&c.a===val&&c.r)?{b:c.r.band,t:c.r.text}:react(val), el=document.getElementById("r_"+id); if(!r){el.hidden=true;return;} el.hidden=false; el.style.background=BAND[r.b].soft; el.style.color=BAND[r.b].ink; el.textContent=r.t; };
@@ -489,7 +490,7 @@ function landed(app){
     <div class="tile c3"><b>${answered}/4</b><span>Investor Qs</span></div>
   </div>
   ${weak.map(c=>`<div class="card crit"><div class="top2"><span class="name">${c.name}</span><span class="pill" style="background:var(--red-soft);color:var(--red-ink)">Weak · ${c.s}/5</span></div><p class="why" style="margin:0">${esc(c.why)}</p></div>`).join("")}
-  <p class="note" style="margin-top:16px">PitchPilot v0.5 uses Google Gemini. Your progress is saved on this device only; nothing is stored on our side.</p>`;
+  <p class="note" style="margin-top:16px">PitchPilot v1.0 uses Google Gemini. Your answers go to Gemini for feedback and your progress is saved on this device. We log only the scores, never your idea.</p>`;
   bar(`<button class="btn ghost" onclick="go(4)">View my pitch</button><span class="grow"></span><button class="btn primary" onclick="S=fresh();save();render()">New pitch</button>`);
 }
 
